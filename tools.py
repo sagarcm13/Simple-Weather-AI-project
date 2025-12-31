@@ -1,34 +1,10 @@
 import os
 import requests
 from dotenv import load_dotenv
-import re
 
 load_dotenv()
 
 WEATHER_API_KEY = os.getenv("WEATHER_API_KEY")
-
-
-def detect_weather_intent(text: str):
-    text = text.lower()
-
-    # Keywords that imply weather intent
-    weather_keywords = ["weather", "temperature", "climate", "hot", "cold", "rain", "forecast"]
-
-    if any(word in text for word in weather_keywords):
-        # Try extracting city (simple approach — last word or after "in")
-        city_match = re.search(r"in ([a-zA-Z\s]+)", text)
-        if city_match:
-            return city_match.group(1).strip()
-
-        # If user typed like: "Bangalore weather"
-        words = text.split()
-        if "weather" in words and words.index("weather") != 0:
-            return words[words.index("weather") - 1]
-
-        return ""  # Intent detected, but no city found
-
-    return None
-
 
 def get_weather(city):
     if not WEATHER_API_KEY:

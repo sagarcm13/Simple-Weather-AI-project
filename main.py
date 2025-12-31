@@ -1,7 +1,8 @@
 import os
 from dotenv import load_dotenv
 from google import genai
-from tools import export_to_file, get_weather, detect_weather_intent
+from tools import export_to_file, get_weather
+from agent import ai_intent_analyzer
 
 
 load_dotenv()
@@ -42,14 +43,18 @@ while True:
         continue
 
     # Detect weather intent
-    city = detect_weather_intent(user_input)
+    intent_data = ai_intent_analyzer(user_input)
 
-    if city is not None:
-        if city == "":
-            print("\nAI: Please tell me the city name. Example: What's the weather in Bangalore?")
-        else:
-            reply = get_weather(city)
-            print("\nAI:", reply)
+    if intent_data["intent"] == "weather":
+        city = intent_data["city"]
+
+        if not city:
+            print("\nAI: Which city? (e.g., Weather in Bangalore)")
+            continue
+        
+        reply = get_weather(city)
+        print("\nAI:", reply)
+        last_answer = reply
         continue
 
     # Otherwise normal AI response
